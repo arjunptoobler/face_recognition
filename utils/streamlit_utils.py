@@ -172,8 +172,8 @@ def draw_face_box(image: np.ndarray, location: Tuple[int, int, int, int],
     """
     top, right, bottom, left = location
     
-    # Draw rectangle
-    cv2.rectangle(image, (left, top), (right, bottom), color, 2)
+    # Draw rectangle with thicker border for better visibility
+    cv2.rectangle(image, (left, top), (right, bottom), color, 3)
     
     # Draw label if provided
     if name:
@@ -181,18 +181,29 @@ def draw_face_box(image: np.ndarray, location: Tuple[int, int, int, int],
         if confidence is not None:
             label += f" ({confidence:.0%})"
         
-        # Draw label background
-        label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 1)[0]
-        label_y = top - 10 if top - 10 > 10 else bottom + 20
+        # Use larger font for better visibility
+        font_scale = 0.8
+        thickness = 2
         
+        # Draw label background with black fill for contrast
+        label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)[0]
+        label_y = top - 10 if top - 10 > label_size[1] + 5 else bottom + 25
+        
+        # Black background rectangle for better text contrast
         cv2.rectangle(image, 
-                     (left, label_y - label_size[1] - 5),
-                     (left + label_size[0] + 5, label_y + 5),
-                     color, -1)
+                     (left, label_y - label_size[1] - 8),
+                     (left + label_size[0] + 10, label_y + 5),
+                     (0, 0, 0), -1)
         
-        # Draw label text
-        cv2.putText(image, label, (left + 2, label_y),
-                   cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
+        # Colored border around label
+        cv2.rectangle(image, 
+                     (left, label_y - label_size[1] - 8),
+                     (left + label_size[0] + 10, label_y + 5),
+                     color, 2)
+        
+        # White text for maximum contrast on black background
+        cv2.putText(image, label, (left + 5, label_y - 2),
+                   cv2.FONT_HERSHEY_SIMPLEX, font_scale, (255, 255, 255), thickness)
     
     return image
 
