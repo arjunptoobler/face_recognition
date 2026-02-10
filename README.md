@@ -1,13 +1,32 @@
 # Face Recognition System
 
-A real-time face recognition system that detects and identifies members from a live webcam feed.
+A real-time face recognition system with both **Web UI** and command-line interfaces for detecting and identifying members from a live webcam feed.
+
+## 🌐 Web Application (New!)
+
+Launch the **Streamlit web application** for a complete graphical interface:
+
+```bash
+cd /home/toobler/Desktop/Arjun/face-detection
+source venv/bin/activate
+streamlit run app.py
+```
+
+**Features:**
+- 📊 **Dashboard**: View statistics and recent registrations
+- ➕ **Register Member**: Add members via image upload or webcam capture
+- 🎥 **Live Detection**: Real-time face recognition with camera feed
+- 👥 **Manage Members**: Search, view, and delete registered members
+- ⚙️ **Settings**: Configure recognition parameters
 
 ## Features
 
+- ✅ **Streamlit Web Application** with intuitive UI for all operations
 - ✅ Real-time face detection from webcam
 - ✅ Face recognition with confidence scoring
-- ✅ Member registration from images
+- ✅ Member registration from images or webcam
 - ✅ Visual annotations with bounding boxes and labels
+- ✅ Member management (view, search, delete)
 - ✅ FPS counter for performance monitoring
 - ✅ Configurable recognition thresholds
 - ✅ JSON-based member database
@@ -44,6 +63,18 @@ pip install -r requirements.txt
 **Note**: Installing `face_recognition` may take some time as it requires dlib compilation.
 
 ## Quick Start
+
+### Method 1: Web Application (Recommended)
+
+```bash
+cd /home/toobler/Desktop/Arjun/face-detection
+source venv/bin/activate
+streamlit run app.py
+```
+
+Your browser will automatically open to `http://localhost:8501` with the web interface.
+
+### Method 2: Command Line Interface
 
 ### Step 1: Register Members
 

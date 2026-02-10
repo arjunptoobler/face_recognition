@@ -6,6 +6,7 @@ import json
 import os
 import face_recognition
 import numpy as np
+from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 import config
 
@@ -23,6 +24,7 @@ class MemberDatabase:
         self.encodings_file = encodings_file
         self.known_encodings: List[np.ndarray] = []
         self.known_names: List[str] = []
+        self.registration_dates: List[str] = []
         self.load_encodings()
     
     def load_encodings(self) -> None:
@@ -35,6 +37,7 @@ class MemberDatabase:
                     # Convert encoding lists back to numpy arrays
                     encodings_data = data.get('encodings', [])
                     self.known_encodings = [np.array(enc) for enc in encodings_data]
+                    self.registration_dates = data.get('registration_dates', ['Unknown'] * len(self.known_names))
                     print(f"✓ Loaded {len(self.known_names)} member(s) from database")
             except Exception as e:
                 print(f"✗ Error loading encodings: {e}")
@@ -56,7 +59,8 @@ class MemberDatabase:
             # Convert numpy arrays to lists for JSON serialization
             data = {
                 'names': self.known_names,
-                'encodings': [enc.tolist() for enc in self.known_encodings]
+                'encodings': [enc.tolist() for enc in self.known_encodings],
+                'registration_dates': self.registration_dates
             }
             with open(self.encodings_file, 'w') as f:
                 json.dump(data, f, indent=2)
@@ -99,6 +103,7 @@ class MemberDatabase:
         # Add the encoding
         self.known_encodings.append(face_encodings[0])
         self.known_names.append(name)
+        self.registration_dates.append(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
         
         # Save to database
         if self.save_encodings():
@@ -126,6 +131,7 @@ class MemberDatabase:
         index = self.known_names.index(name)
         self.known_encodings.pop(index)
         self.known_names.pop(index)
+        self.registration_dates.pop(index)
         
         # Save to database
         if self.save_encodings():
@@ -154,3 +160,54 @@ class MemberDatabase:
             Tuple of (encodings, names)
         """
         return self.known_encodings, self.known_names
+    
+    def get_member_details(self) -> List[Dict[str, str]]:
+        """
+        Get detailed information about all members
+        
+        Returns:
+            List of dictionaries with member details
+        """
+        members = []
+        for i, name in enumerate(self.known_names):
+            members.append({
+                'name': name,
+                'registration_date': self.registration_dates[i] if i < len(self.registration_dates) else 'Unknown',
+                'index': i
+            })
+        return members
+    
+    def get_member_stats(self) -> Dict[str, any]:
+        """
+        Get statistics about registered members
+        
+        Returns:
+            Dictionary with statistics
+        """
+        total = len(self.known_names)
+        recent = 0
+        
+        # Count members registered today
+        today = datetime.now().strftime("%Y-%m-%d")
+        for date_str in self.registration_dates:
+            if date_str.startswith(today):
+                recent += 1
+        
+        return {
+            'total_members': total,
+            'registered_today': recent,
+            'database_file': self.encodings_file
+        }
+    
+    def search_members(self, query: str) -> List[str]:
+        """
+        Search for members by name
+        
+        Args:
+            query: Search query string
+            
+        Returns:
+            List of matching member names
+        """
+        query_lower = query.lower()
+        return [name for name in self.known_names if query_lower in name.lower()]
