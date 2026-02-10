@@ -48,13 +48,15 @@ class FaceRecognitionProcessor(VideoProcessorBase):
     """Real-time video processor for face detection and recognition"""
     
     def __init__(self):
-        self.database = st.session_state.database
-        self.detector = st.session_state.detector
+        # Create independent instances (can't use session state in separate thread)
+        self.database = MemberDatabase()
+        self.detector = FaceDetector()
         self.known_encodings, self.known_names = self.database.get_encodings()
         self.frame_count = 0
         self.last_detections = []
         self.fps = 0
         self.last_fps_time = time.time()
+        print(f"VideoProcessor initialized with {len(self.known_names)} members")
         
     def recv(self, frame):
         """Process incoming video frame"""
@@ -80,20 +82,6 @@ class FaceRecognitionProcessor(VideoProcessorBase):
                 self.known_encodings, 
                 self.known_names
             )
-            
-            # Update session state with latest detections
-            for (top, right, bottom, left), name, confidence in self.last_detections:
-                if name != "Unknown":
-                    timestamp = time.strftime("%H:%M:%S")
-                    st.session_state.detection_history.insert(0, {
-                        'time': timestamp,
-                        'name': name,
-                        'confidence': confidence
-                    })
-                    st.session_state.detection_count += 1
-            
-            # Keep only last 20 detections
-            st.session_state.detection_history = st.session_state.detection_history[:20]
         
         # Draw annotations on full-size frame
         for (top, right, bottom, left), name, confidence in self.last_detections:
@@ -191,7 +179,7 @@ with st.expander("⚙️ Detection Settings"):
     
     with col2:
         st.info(f"**Registered Members**: {stats['total_members']}")
-        if st.button("🔄 Reload Members"):
+        if st.button("🔄 Reload Members", key="reload_members"):
             st.session_state.database.load_encodings()
             st.success("Members reloaded!")
             st.rerun()
@@ -250,7 +238,7 @@ with col2:
                 if i < 9:
                     st.markdown("---")
         
-        if st.button("🗑️ Clear History", use_container_width=True):
+        if st.button("🗑️ Clear History", width="stretch"):
             st.session_state.detection_history = []
             st.session_state.detection_count = 0
             st.rerun()
